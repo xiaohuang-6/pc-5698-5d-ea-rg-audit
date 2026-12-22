@@ -1,15 +1,18 @@
 {
   "problem": "PC-005698",
   "problem_number": 5698,
-  "title": "Certified two-loop (6-d) and Bethe M-layer (8-d) comparison, scheme-uncertainty bounds, exact replicon identities, and data audit for the 5D Edwards-Anderson spin glass in a field (partial result)",
+  "title": "Certified two-loop (6-d) and Bethe M-layer (8-d) comparison, sampled truncation bounds, replicon identities, and 5D EA data audit for the 5D Edwards-Anderson spin glass in a field (partial result)",
   "claim_type": "partial_result",
-  "which_open_part": "Derives and certifies the exact n->0 two-loop (6-d) replicon RG equations (matching Charbonneau-Yaida 2017 and Charbonneau-Hu-Raju-Sethna-Yaida 2019 in exact Fraction arithmetic, with independent n=6 Gram-Schmidt check <= 2.09e-75); proves the global One-Loop No-Fixed-Point Theorem in R^2 for all d < 6; certifies via 2D/3D interval Krawczyk (80-digit python-flint arb) the minimal-MS two-loop fixed point at d=5, its complex spiraling eigenvalues, bifurcation dimensions d_s and d_H, and a 7-scheme CHRSY19 coordinate-transformation uncertainty envelope at d=5 (reproducing d_H ~ 4.87); derives exactly the zero-T Bethe M-layer (8-d) one-loop integrals and exponents at eps=3 including the 50% nu-vs-1/nu truncation spread and L^+omega to L^-omega convention conversion; proves and exhaustively checks exact 4-replica unbiasedness, chi_R >= chi_A, momentum dominance 0 <= G_tilde_R(k) <= G_tilde_R(0), and G_R(0) >= (1-q_EA)^2; performs certified exact-kernel WLS compatibility tests on published L<=10 R_12 data (arXiv:2510.14446 Table 6) including disjoint size-pair subsets and zero-crossing size predictions L_{eta=0}; and forensically audits the scrubbed 4-replica PT archive data/pc5698_run_summary.json.gz (high-T 6-cycle match vs severe under-equilibration disqualification). Does NOT determine the asymptotic thermodynamic-limit exponents (nu, eta, omega) beyond L <= 10.",
+  "which_open_part": "Derives and certifies the exact n->0 two-loop (6-d) replicon RG equations (matching Charbonneau-Yaida 2017 and Charbonneau-Hu-Raju-Sethna-Yaida 2019 in exact Fraction arithmetic, with independent n=6 Gram-Schmidt check <= 2.09e-75); gives an explicit algebraic proof in R^2 for all d < 6 of the origin-only one-loop result stated in CHRSY19 (arXiv:1808.02767) Sec. II Fig. 1(a) (with the d > 6 converse already described in Moore & Read 2018, arXiv:1801.09779, Eqs. 26-27); certifies via 2D/3D interval Krawczyk (80-digit python-flint arb) the minimal-MS two-loop fixed point at d=5, its complex stability eigenvalues, linear-stability thresholds d_s and d_H of the specified truncated equations (nonlinear bifurcation conditions not certified), and the envelope across 7 sampled CHRSY19 normal-form truncation prescriptions at d=5 (reproducing linear Hopf threshold d_H ~ 4.87); derives exactly the zero-T Bethe M-layer (8-d) one-loop integrals and exponents at eps=3 (treated as a universality hypothesis for the finite-T bimodal model) including the 50% nu-vs-1/nu truncation spread and L^+omega to L^-omega convention conversion; proves and exhaustively checks exact 4-replica unbiasedness, chi_R >= chi_A, momentum dominance 0 <= G_tilde_R(k) <= G_tilde_R(0), and G_R(0) >= (1-q_EA)^2; performs certified exact-kernel WLS compatibility tests (conditional on ansatz and diagonal-error model) on published L<=10 R_12 data (arXiv:2510.14446 Table 6) including disjoint size-pair subsets, the complex-eigenvalue oscillatory two-loop fit, certified continuous free-intercept chi^2 ranges, and crossing sizes L_{eta=0} (distinguishing numerical precision from statistical and model uncertainty); and forensically audits the scrubbed 4-replica PT archive data/pc5698_run_summary.json.gz (approximate high-T nonzero-field energy consistency incl. exact single-bond term vs strong evidence of equilibration drift; does not establish detailed balance or rule out Hamiltonian bugs). Does NOT determine the asymptotic thermodynamic-limit exponents (nu, eta, omega) beyond L <= 10.",
   "main_results": {
     "replica_basis_n6_max_err": "2.0919038340826e-75",
-    "oneloop_no_fp_all_d_lt_6": {
+    "oneloop_origin_only_all_d_lt_6": {
+      "prior_statement": "Charbonneau et al. (2019), arXiv:1808.02767, Sec. II Fig. 1(a); d>6 converse in Moore & Read (2018), arXiv:1801.09779, Eqs. (26)-(27)",
       "unique_real_root_r0": "[0.069544423733, 0.069544423734]",
       "P_r_plus_positive_min": "[0.8632562509, 0.8632562510]",
-      "b1_I_at_r0_negative": "[-3.1237614197, -3.1237614196]"
+      "b1_I_at_r0_negative": "[-3.1237614197, -3.1237614196]",
+      "mr18_Z_w1": "[0.0098370163, 0.0098370164]",
+      "mr18_Z_w2": "[0.1414493904, 0.1414493905]"
     },
     "twoloop_minimal_MS_d5": {
       "gI_star": "[1.170961485148, 1.170961485149]",
@@ -20,12 +23,13 @@
       "omega_re": "[0.527503727847, 0.527503727848]",
       "omega_im": "[0.509130351406, 0.509130351407]"
     },
-    "bifurcations_3d_krawczyk": {
+    "linear_stability_thresholds_3d_krawczyk": {
+      "nonlinear_bifurcation_conditions_certified": false,
       "d_s_minimal": "[4.838849004603, 4.838849004604]",
       "d_H_minimal": "[5.408237932270, 5.408237932271]",
       "d_H_CHRSY19_m055_0": "[4.868931800056, 4.868931800057]"
     },
-    "chrsy19_d5_scheme_envelope_7_schemes": {
+    "chrsy19_d5_envelope_7_sampled_truncation_prescriptions": {
       "eta_range": "[-4.567591267613, -0.094788245099]",
       "nu_range": "[-0.460622651559, 0.858141247438]",
       "re_lambda_range": "[-0.711037443406, 2.911670522229]",
@@ -49,25 +53,40 @@
       "chiR_minus_chiA_example": "30224/390625 = 0.07737344",
       "jensen_example": "0.93072043 >= 0.92981020"
     },
-    "table6_2510_14446_fss_chi2": {
-      "eta_L1_2loop_min_dof3": "[23.001827, 23.001828]",
+    "table6_2510_14446_fss_chi2_diagonal_error_model": {
+      "eta_L1_2loop_min_real_power_dof3": "[23.001827, 23.001828]",
+      "eta_L1_2loop_min_oscillatory_dof2": "[1.958136, 1.958141]",
+      "eta_L1_2loop_min_oscillatory_p_dof2": "[0.375660, 0.375661]",
+      "eta_L2_2loop_min_oscillatory_dof1": "[0.061430, 0.061431]",
       "eta_L1_bethe_Oeps_dof3": "[103.688089, 103.688090]",
       "eta_disjoint_67_89_bethe_Oeps_dof1": "[54.055294, 54.055295]",
       "eta_disjoint_78_910_bethe_Oeps_dof1": "[23.449885, 23.449886]",
-      "eta_disjoint_67_89_2loop_min_dof1": "[5.032657, 5.032658]",
-      "eta_disjoint_78_910_2loop_min_dof1": "[5.374763, 5.374764]",
+      "eta_disjoint_67_89_2loop_min_real_power_dof1": "[5.032657, 5.032658]",
+      "eta_disjoint_78_910_2loop_min_real_power_dof1": "[5.374763, 5.374764]",
       "eta_L1_bethe_om1.0_dof3": "[2.576100, 2.576101]",
       "eta_L1_2loop_om1.5_dof3": "[1.899553, 1.899554]",
-      "predicted_L_eta_zero_bethe_om1.0": "[15.004842, 15.004843]",
-      "predicted_L_eta_zero_2loop_om1.5": "[15.373060, 15.373061]",
-      "predicted_L_eta_zero_2loop_min": "[65.035008, 65.035010]",
-      "nu_L1_2loop_min_dof3": "[6.217866, 6.217867]",
+      "free_intercept_L1_6_tested_omegas_eta_chi2": "[1.898653, 2.565845]",
+      "free_intercept_L1_6_tested_omegas_nu_chi2": "[1.003647, 1.862645]",
+      "free_intercept_L1_continuous_eta_chi2_min": "[1.894956, 1.894957]",
+      "free_intercept_L1_continuous_eta_chi2_max": "[2.565844, 2.565845]",
+      "free_intercept_L1_continuous_nu_chi2_min": "[1.003647, 1.003648]",
+      "free_intercept_L1_continuous_nu_chi2_max": "[1.862637, 1.862638]",
+      "predicted_L_eta_zero_num_bethe_om1.0": "[15.004842, 15.004843]",
+      "predicted_L_eta_zero_stat1sig_fixed_om_bethe_om1.0": "[14.676, 15.334]",
+      "predicted_L_eta_zero_num_2loop_om1.5": "[15.373060, 15.373061]",
+      "predicted_L_eta_zero_stat1sig_fixed_om_2loop_om1.5": "[15.079, 15.664]",
+      "predicted_L_eta_zero_num_2loop_min": "[65.035008, 65.035010]",
+      "predicted_L_eta_zero_stat1sig_fixed_om_2loop_min": "[61.616, 68.541]",
+      "nu_L1_2loop_min_real_power_dof3": "[6.217866, 6.217867]",
+      "nu_L1_2loop_min_oscillatory_dof2": "[1.722804, 1.722807]",
       "nu_L1_bethe_Oeps_dof3": "[5.450344, 5.450345]",
       "nu_L1_bethe_unexp_dof3": "[22.986181, 22.986182]"
     },
     "pc5698_archive_audit": {
       "disqualified_for_asymptotic_exponents": true,
-      "high_T_6cyc_e_diff_L4_6_8_10": "[-0.000750, +0.001355]",
+      "high_T_approx_incl_1bond_h_e_diff_L4_6_8_10": "[-0.000753, +0.001352]",
+      "high_T_approx_z_range_L4_6_8_10": "[-2.89, +1.79]",
+      "establishes_detailed_balance_or_rules_out_hamiltonian_bugs": false,
       "L8_h2_gt_h1": "40/40 (max z_naive=+4.33)",
       "L10_h2_gt_h1": "56/56 (55/56 |z_naive|>3, max z_naive=+14.44, 12/55 non-mono)",
       "crossing_6_8_nu_eff": -0.8014368,
@@ -76,10 +95,10 @@
   },
   "honest_limits": [
     "Does not determine the asymptotic thermodynamic-limit exponents (nu, eta, omega) for the 5D EA Ising spin glass at h=0.075 beyond L <= 10.",
-    "The accompanying independent 4-replica PT archive (L<=10) is severely under-equilibrated at L=8 and L=10, lacks 100x-213x sample statistics relative to arXiv:2510.14446 Table 2, and omits R_12, chi_A, lambda_r, P(q), and sample-by-sample equilibration checks; it is disqualified from exponent extraction.",
-    "Two-loop (6-d) predictions sit at strong coupling g_* = O(1) and exhibit severe coordinate-transformation scheme dependence; 3-loop Borel resummation results from Fig. 2 of arXiv:1607.04217 are cited qualitatively only (not certified digits).",
-    "Zero-T Bethe M-layer (8-d) expansion is known only to one loop O(eps) with large eps=3 and assumes temperature irrelevance (theta > 0); the a_5 combinatorial polynomials of arXiv:1607.04217 were cross-checked against arXiv:1808.02767 Eqs. (1)-(2) rather than recomputed from an explicit basis.",
-    "Full-covariance correlations among overlapping Table 6 lattice-size pairs are unavailable; disjoint subsets {(6,7),(8,9)} and {(7,8),(9,10)} control shared-size correlation bias, and subleading L^{-2*omega} or oscillatory corrections remain untested."
+    "The accompanying independent 4-replica PT archive (L<=10) shows strong evidence of under-equilibration drift at L=8 and L=10, lacks 100x-213x sample statistics relative to arXiv:2510.14446 Table 2, and omits R_12, chi_A, lambda_r, P(q), and sample-by-sample equilibration checks; it is disqualified from exponent extraction. The approximate high-T energy comparison establishes only energy consistency within the approximation and does not establish detailed balance or rule out Hamiltonian bugs.",
+    "Two-loop (6-d) predictions sit at strong coupling g_* = O(1) and are sensitive to the truncation prescription; the reported envelope covers only the 7 sampled CHRSY19 normal-form truncations, and 3D Krawczyk boxes certify linear-stability thresholds (not nonlinear bifurcation conditions). 3-loop Borel resummation results from Fig. 2 of arXiv:1607.04217 are cited qualitatively only (not certified digits).",
+    "Applying the zero-T continuous-disorder Bethe M-layer (8-d) expansion to the finite-T bimodal +-J model is an unproven universality hypothesis; the expansion is known only to one loop O(eps) with large eps=3. The a_5 combinatorial polynomials of arXiv:1607.04217 were cross-checked against arXiv:1808.02767 Eqs. (1)-(2) rather than recomputed from an explicit basis.",
+    "All Table 6 chi^2 values and p-values are conditional on the specified correction ansatz and a diagonal-error model (unreported cross-size covariances are unavailable). Disjoint subsets {(6,7),(8,9)} and {(7,8),(9,10)} control shared-size overlap, the complex-eigenvalue oscillatory two-loop fit removes the real-power tension with the same exponents, subleading L^{-2*omega} terms remain untested, and 6-digit L_{eta=0} brackets reflect numerical root-finding precision only rather than statistical or model uncertainty."
   ],
   "verification": {
     "script": "verify.sh",
@@ -109,7 +128,9 @@
     "https://doi.org/10.1073/pnas.1203295109",
     "https://doi.org/10.1103/PhysRevB.43.11249",
     "https://doi.org/10.1103/PhysRevE.101.042114",
-    "https://doi.org/10.1103/PhysRevE.110.054131"
+    "https://doi.org/10.1103/PhysRevE.110.054131",
+    "https://doi.org/10.1103/PhysRevLett.120.130602",
+    "https://arxiv.org/abs/1801.09779"
   ],
   "files": [
     "README.md",

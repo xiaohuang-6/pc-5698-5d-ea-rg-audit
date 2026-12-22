@@ -6,25 +6,33 @@ Covers:
      n->0 exact Fraction 't Hooft identity & contraction) matching CY17 = CHRSY19
      two-loop beta functions and anomalous dimensions, plus exact CHRSY19
      coordinate-transformation algebra check.
-  2. Exact algebraic One-Loop No-Fixed-Point Theorem for all d < 6 (R^2 uniqueness
-     of the Gaussian fixed point) and d > 6 converse.
+  2. Explicit algebraic proof (in R^2, for all d < 6) of the origin-only
+     one-loop result stated in CHRSY19 Sec. II (Fig. 1(a)), and exact match of
+     the d > 6 converse to Moore & Read (2018, arXiv:1801.09779) Eqs. (26)-(27).
   3. Rigorous 2D/3D interval-Krawczyk enclosures (python-flint arb, 80 dps) of
      the minimal-MS two-loop fixed point at d=3,4,5,6, complex stability
-     eigenvalues at d=5, bifurcation dimensions d_s, d_H, d_H^(-0.55,0), and
-     CHRSY19 scheme-sensitivity envelope at d=5.
+     eigenvalues at d=5, linear-stability threshold dimensions d_s, d_H, and
+     d_H^(-0.55,0) of the specified truncated equations (nonlinear bifurcation
+     conditions not certified), and the envelope across 7 sampled CHRSY19
+     normal-form truncation prescriptions at d=5.
   4. Exact derivation & truncation-sensitivity audit of the zero-T Bethe
-     M-layer (8-d) expansion (Angelini et al. 2025), including exact Dirichlet
+     M-layer (8-d) expansion (Angelini et al. 2025; treated as a universality
+     hypothesis for the finite-T bimodal +-J model), including exact Dirichlet
      integrals, Gamma(eps/2)/(4pi)^(D/2) cancellation, and nu vs 1/nu spread.
   5. Exact Fraction exhaustive ensemble verification of 4-replica replicon
      unbiasedness, chi_R >= chi_A, 0 <= G_tilde_R(k) <= G_tilde_R(0), and
      G_R(0) >= (1 - q_EA)^2.
-  6. Certified outward-rounded WLS compatibility tests (exact quotient-method
-     kernel K(L1,L2;omega), disjoint size-pair subsets, exact chi^2 p-values,
-     zero-crossing size L_{eta=0}) on published Table 6 of arXiv:2510.14446.
+  6. Certified outward-rounded WLS compatibility tests (conditional on a
+     diagonal-error model; exact quotient-method kernel K(L1,L2;omega),
+     disjoint size-pair subsets, exact chi^2 p-values, complex-eigenvalue
+     oscillatory two-loop fit, certified continuous free-intercept chi^2 range,
+     and crossing size L_{eta=0} numerical vs 1-sigma statistical brackets) on
+     published Table 6 of arXiv:2510.14446.
   7. Forensic audit of scrubbed PC-5698 Monte Carlo summary archive
-     (data/pc5698_run_summary.json.gz): SHA-256, scrub check, exact 5D +-J
-     torus high-T expansion through 6-cycles, internal consistency, crossing
-     reproduction, and quantitative under-equilibration proof.
+     (data/pc5698_run_summary.json.gz): SHA-256, scrub check, approximate
+     nonzero-field high-T energy consistency (exact single-bond field term plus
+     isolated zero-field simple 4- and 6-cycles), internal xi_R/L consistency,
+     crossing reproduction, and quantitative evidence of equilibration drift.
 """
 
 from __future__ import annotations
@@ -583,9 +591,27 @@ def certify_oneloop_theorem(p: dict) -> dict:
     assert arb_gt(r0, arb(0)) and arb_lt(r0, arb(1) / arb(10))
     b1I_r0 = b1I_arb(r0)
     assert arb_lt(b1I_r0, arb(0))
-    # Therefore for eps = 6-d > 0, no nontrivial real zero exists anywhere in R^2;
-    # for eps < 0 (d > 6), two pairs of real nontrivial zeros exist:
-    #   (0, +-sqrt(|eps|/3)) and +-(gI_0, r0*gI_0) with gI_0 = sqrt(|eps| / (2*|b1I(r0)|)).
+    # Therefore for eps = 6-d > 0, no nontrivial real zero exists anywhere in R^2
+    # (explicit algebraic proof of CHRSY19 Sec. II, Fig. 1(a) origin-only statement).
+    # For eps < 0 (d > 6), two pairs of real nontrivial zeros exist (already described
+    # in Moore & Read 2018, arXiv:1801.09779, Eqs. (26)-(27)):
+    #   U, -U: (0, +-sqrt(|eps|/3))  <->  w1 = +-sqrt(eps_MR/24), w2 = 0
+    #   Z, -Z: +-(gI_0, r0*gI_0) with gI_0 = sqrt(|eps| / (2*|b1I(r0)|))
+    # Verify exact Fraction dictionary to MR18 Eqs. (26)-(27):
+    # w1 = gII/sqrt(8), w2 = gI/sqrt(8), eps_MR = d - 6 = -eps, l = -ln mu.
+    et_mr = {(2, 0): F(4, 3), (1, 1): F(-16, 3), (0, 2): F(11, 3)}
+    dw1_c = poly_add(poly_mul({(1, 0): F(-3, 2)}, et_mr),
+                     {(3, 0): F(14), (2, 1): F(-36), (1, 2): F(18), (0, 3): F(1)})
+    dw2_c = poly_add(poly_mul({(0, 1): F(-3, 2)}, et_mr),
+                     {(2, 1): F(24), (1, 2): F(-60), (0, 3): F(34)})
+    # Swap (gI, gII) -> (w2, w1) and multiply by -8 (since sqrt(8)^3/sqrt(8) = 8):
+    assert dw1_c == {(j, i): F(-8) * c for (i, j), c in p["b1"][1].items()}
+    assert dw2_c == {(j, i): F(-8) * c for (i, j), c in p["b1"][0].items()}
+    gI_0_unit = (arb(1) / (arb(2) * (-b1I_r0))).sqrt()
+    mr_w1_Z = (r0 * gI_0_unit) / arb(8).sqrt()
+    mr_w2_Z = gI_0_unit / arb(8).sqrt()
+    assert arb_lt(abs(mr_w1_Z - arb("0.00983702")), arb("1e-7"))
+    assert arb_lt(abs(mr_w2_Z - arb("0.141449")), arb("1e-6"))
     return {
         "r_minus": arb_fmt(r_minus, 10),
         "P_r_minus": arb_fmt(Pm, 10),
@@ -594,6 +620,8 @@ def certify_oneloop_theorem(p: dict) -> dict:
         "r0": arb_fmt(r0, 12),
         "b1I_at_r0": arb_fmt(b1I_r0, 10),
         "b1I_pos_interval": "[19/22, 3/2]",
+        "mr18_Z_w1": arb_fmt(mr_w1_Z, 10),
+        "mr18_Z_w2": arb_fmt(mr_w2_Z, 10),
         "all_d_lt_6_no_nontrivial_fp": True,
     }
 
@@ -1003,9 +1031,14 @@ def chi2_sf_arb(x: arb, dof: int) -> arb:
     return (x / arb(2)).gamma_upper(a, regularized=True)
 
 
-def certify_table6_fss(d5_2loop_eta: arb, d5_2loop_nu: arb, d5_2loop_om: arb,
-                       tamper: str | None = None) -> dict:
-    """Certified outward-rounded WLS compatibility analysis on published arXiv:2510.14446 Table 6."""
+def certify_table6_fss(d5_2loop_eta: arb, d5_2loop_nu: arb, d5_2loop_om_re: arb,
+                       d5_2loop_om_im: arb, tamper: str | None = None) -> dict:
+    """Certified outward-rounded WLS compatibility analysis on published arXiv:2510.14446 Table 6.
+
+    All chi^2 values, p-values, and parameter intervals are conditional on the specified
+    single-correction (or oscillatory two-parameter) ansatz and a diagonal-error model
+    (zero off-diagonal covariance across the published Table 6 rows).
+    """
     # Exact values transcribed from arXiv:2510.14446 main_JSTAT.tex Table 6 (Table:exponentesH75, h=0.075, R_12 crossings)
     rows_L1 = [
         (6, 7, F("0.271"), F("0.014"), F("1.00"), F("0.12")),
@@ -1030,6 +1063,14 @@ def certify_table6_fss(d5_2loop_eta: arb, d5_2loop_nu: arb, d5_2loop_om: arb,
     def kernel(L1: int, L2: int, om: arb) -> arb:
         return (arb(L1) ** (-om) - arb(L2) ** (-om)) / (arb(L2) / arb(L1)).log()
 
+    def kernel_cs(L1: int, L2: int, wr: arb, wi: arb) -> tuple[arb, arb]:
+        l1, l2 = arb(L1).log(), arb(L2).log()
+        dl = l2 - l1
+        f1, f2 = arb(L1) ** (-wr), arb(L2) ** (-wr)
+        kc = (f1 * (wi * l1).cos() - f2 * (wi * l2).cos()) / dl
+        ks = (f1 * (wi * l1).sin() - f2 * (wi * l2).sin()) / dl
+        return kc, ks
+
     def fit_fixed(rows, col_val: int, col_err: int, y0: arb, om: arb) -> dict:
         num = arb(0)
         den = arb(0)
@@ -1041,6 +1082,7 @@ def certify_table6_fss(d5_2loop_eta: arb, d5_2loop_nu: arb, d5_2loop_om: arb,
             num += w * K * (y - y0)
             den += w * K * K
         A = num / den
+        seA = den.rsqrt()
         chi2 = arb(0)
         for r in rows:
             K = kernel(r[0], r[1], om)
@@ -1052,10 +1094,46 @@ def certify_table6_fss(d5_2loop_eta: arb, d5_2loop_nu: arb, d5_2loop_om: arb,
         pval = chi2_sf_arb(chi2, dof)
         return {
             "A_tilde": arb_fmt(A, 6),
+            "A_se": arb_fmt(seA, 6),
             "chi2": arb_fmt(chi2, 6),
             "dof": dof,
             "p_value": arb_fmt(pval, 6) if pval.upper() > arb("1e-6") else arb_ceil_sci(pval, 4),
-            "_raw": (A, chi2, pval),
+            "_raw": (A, seA, chi2, pval),
+        }
+
+    def fit_osc(rows, col_val: int, col_err: int, y0: arb, wr: arb, wi: arb) -> dict:
+        s11 = s12 = s22 = sy1 = sy2 = arb(0)
+        for r in rows:
+            k1, k2 = kernel_cs(r[0], r[1], wr, wi)
+            y = arb_from_frac(r[col_val]) - y0
+            e = arb_from_frac(r[col_err])
+            w = arb(1) / (e * e)
+            s11 += w * k1 * k1
+            s12 += w * k1 * k2
+            s22 += w * k2 * k2
+            sy1 += w * k1 * y
+            sy2 += w * k2 * y
+        det = s11 * s22 - s12 * s12
+        a1 = (s22 * sy1 - s12 * sy2) / det
+        a2 = (-s12 * sy1 + s11 * sy2) / det
+        chi2 = arb(0)
+        for r in rows:
+            k1, k2 = kernel_cs(r[0], r[1], wr, wi)
+            z = (arb_from_frac(r[col_val]) - y0 - a1 * k1 - a2 * k2) / arb_from_frac(r[col_err])
+            chi2 += z * z
+        dof = len(rows) - 2
+        pval = chi2_sf_arb(chi2, dof)
+        amp = (a1 * a1 + a2 * a2).sqrt()
+        phi = arb.atan2(-a2, a1)
+        return {
+            "A1": arb_fmt(a1, 6),
+            "A2": arb_fmt(a2, 6),
+            "amp": arb_fmt(amp, 6),
+            "phi_rad": arb_fmt(phi, 6),
+            "chi2": arb_fmt(chi2, 6),
+            "dof": dof,
+            "p_value": arb_fmt(pval, 6) if pval.upper() > arb("1e-6") else arb_ceil_sci(pval, 4),
+            "_raw": (a1, a2, chi2, pval),
         }
 
     def fit_free(rows, col_val: int, col_err: int, om: arb) -> dict:
@@ -1088,9 +1166,130 @@ def certify_table6_fss(d5_2loop_eta: arb, d5_2loop_nu: arb, d5_2loop_om: arb,
             "A_tilde": arb_fmt(A, 6),
             "chi2": arb_fmt(chi2, 6),
             "dof": dof,
+            "_raw_chi2": chi2,
+        }
+
+    def certify_free_chi2_range(rows, col_val: int, col_err: int,
+                                om_lo: arb, om_hi: arb) -> dict:
+        """Certified continuous min/max enclosure of free-intercept chi^2(omega) on [om_lo, om_hi].
+
+        Uses weighted-mean centering chi^2 = S_yy - S_Ky^2 / S_KK and the exact envelope theorem
+        d(chi^2)/d(omega) = -2 A sum_i w_i r_i dK_i/d(omega), where r_i = y_i - y0 - A K_i,
+        plus adaptive interval branch-and-bound on [om_lo, om_hi].
+        """
+        ws = [arb(1) / (arb_from_frac(r[col_err]) ** 2) for r in rows]
+        ys = [arb_from_frac(r[col_val]) for r in rows]
+        W = sum(ws, arb(0))
+        ybar = sum(w * y for w, y in zip(ws, ys)) / W
+        yt = [y - ybar for y in ys]
+        Syy = sum(w * y * y for w, y in zip(ws, yt))
+        l1s = [arb(r[0]).log() for r in rows]
+        l2s = [arb(r[1]).log() for r in rows]
+        dls = [l2 - l1 for l1, l2 in zip(l1s, l2s)]
+
+        # Use the exact cancellation-free identity K(L1,L2;om) = om * exp(-om * u_bar) * sinh(om*dl/2)/(om*dl/2),
+        # and exploit scale invariance of chi^2(om) under K_i -> K_i / (om * exp(-om * u_ref))!
+        ubars = [(l1 + l2) / arb(2) for l1, l2 in zip(l1s, l2s)]
+        u_ref = ubars[0]
+        du_bars = [u - u_ref for u in ubars]
+        half_dls = [dl / arb(2) for dl in dls]
+
+        def sinhc_and_deriv(z: arb) -> tuple[arb, arb]:
+            # sinh(z)/z and d/dz [sinh(z)/z] = (z cosh(z) - sinh(z))/z^2
+            # Always positive for z > 0; our z = om*dl/2 >= 0.025 > 0.
+            sz, cz = z.sinh(), z.cosh()
+            return sz / z, (z * cz - sz) / (z * z)
+
+        def eval_chi2_deriv(om: arb) -> tuple[arb, arb]:
+            # Scaled kernel g_i(om) = exp(-om * (u_i - u_ref)) * sinhc(om * dl_i / 2)
+            Ks = []
+            dKs = []
+            for du, hdl in zip(du_bars, half_dls):
+                ex = (-om * du).exp()
+                sc, dsc = sinhc_and_deriv(om * hdl)
+                Ks.append(ex * sc)
+                dKs.append(ex * (-du * sc + hdl * dsc))
+            Kbar = sum(w * K for w, K in zip(ws, Ks)) / W
+            Kt = [K - Kbar for K in Ks]
+            SKK = sum(w * K * K for w, K in zip(ws, Kt))
+            SKy = sum(w * K * y for w, K, y in zip(ws, Kt, yt))
+            A = SKy / SKK
+            chi2 = Syy - SKy * A
+            # Envelope theorem: residuals r_i = yt_i - A * Kt_i satisfy sum w_i r_i = sum w_i r_i Kt_i = 0
+            dchi2 = -arb(2) * A * sum(w * (y - A * K) * dK for w, y, K, dK in zip(ws, yt, Kt, dKs))
+            return chi2, dchi2
+
+        def eval_box(a: arb, b: arb) -> tuple[arb, arb, arb]:
+            box = arb_interval(a, b)
+            mid = arb(box.mid())
+            rad = arb(max((mid - arb(box.lower())).upper(), (arb(box.upper()) - mid).upper()))
+            fm, _ = eval_chi2_deriv(mid)
+            _, dfb = eval_chi2_deriv(box)
+            if not (fm.is_finite() and dfb.is_finite()):
+                return arb_interval(arb(0), Syy), fm, box
+            # Centered mean-value enclosure f(box) subset fm + dfb * [-rad, rad]
+            spread = abs(dfb).upper() * rad
+            return arb_interval(arb(fm.lower()) - spread, arb(fm.upper()) + spread), fm, box
+
+        lo0 = arb(om_lo.lower())
+        hi0 = arb(om_hi.upper())
+        # Initialize 256 subintervals and run priority branch-and-bound for both min and max
+        def bnb(find_max: bool, tol: str = "1e-7") -> tuple[arb, arb]:
+            import heapq
+            heap = []
+            tol_a = arb(tol)
+            best_pt = None
+            best_om = arb_interval(lo0, hi0)
+            n_init = 256
+            for i in range(n_init):
+                a = lo0 + (hi0 - lo0) * arb(i) / arb(n_init)
+                b = lo0 + (hi0 - lo0) * arb(i + 1) / arb(n_init)
+                enc, fm, box = eval_box(a, b)
+                if best_pt is None or (find_max and fm.lower() > best_pt.lower()) or (not find_max and fm.upper() < best_pt.upper()):
+                    best_pt = fm
+                    best_om = box
+                key = -float(enc.upper()) if find_max else float(enc.lower())
+                heapq.heappush(heap, (key, i, a, b, enc))
+            ctr = n_init
+            for _ in range(10000):
+                _, _, a, b, enc = heapq.heappop(heap)
+                if find_max:
+                    if arb(enc.upper()) - arb(best_pt.lower()) <= tol_a:
+                        return arb_interval(arb(best_pt.lower()), arb(enc.upper())), best_om
+                else:
+                    if arb(best_pt.upper()) - arb(enc.lower()) <= tol_a:
+                        return arb_interval(arb(enc.lower()), arb(best_pt.upper())), best_om
+                mid = (a + b) / arb(2)
+                for sa, sb in ((a, mid), (mid, b)):
+                    senc, sfm, sbox = eval_box(sa, sb)
+                    if find_max:
+                        if sfm.lower() > best_pt.lower():
+                            best_pt = sfm
+                            best_om = sbox
+                        if senc.upper() >= best_pt.lower():
+                            heapq.heappush(heap, (-float(senc.upper()), ctr, sa, sb, senc))
+                    else:
+                        if sfm.upper() < best_pt.upper():
+                            best_pt = sfm
+                            best_om = sbox
+                        if senc.lower() <= best_pt.upper():
+                            heapq.heappush(heap, (float(senc.lower()), ctr, sa, sb, senc))
+                    ctr += 1
+                if not heap:
+                    return best_pt, best_om
+            raise AssertionError("Branch-and-bound did not converge within iteration cap")
+
+        min_enc, min_om = bnb(find_max=False)
+        max_enc, max_om = bnb(find_max=True)
+        return {
+            "min": arb_fmt(min_enc, 6),
+            "max": arb_fmt(max_enc, 6),
+            "min_om_approx": arb_fmt(min_om, 4),
+            "max_om_approx": arb_fmt(max_om, 4),
         }
 
     # Verify Table 6 tamper catch: under genuine data, Bethe fixed (eta=-3/16, om=3) is strongly rejected
+    # (conditional on the single monotone correction and diagonal-error model).
     eta_bethe = arb_from_frac(F(-3, 16))
     nu_bethe = arb_from_frac(F(11, 16))
     nu_bethe_unexp = arb_from_frac(F(32, 31))
@@ -1102,20 +1301,20 @@ def certify_table6_fss(d5_2loop_eta: arb, d5_2loop_nu: arb, d5_2loop_om: arb,
         fixed_eta[sname] = {}
         fixed_nu[sname] = {}
         for mname, y0, om in (
-            ("2loop_min", d5_2loop_eta, d5_2loop_om),
+            ("2loop_min", d5_2loop_eta, d5_2loop_om_re),
             ("bethe_Oeps", eta_bethe, om_bethe),
             ("2loop_eta_om1.5", d5_2loop_eta, arb("1.5")),
             ("bethe_eta_om1.0", eta_bethe, arb("1.0")),
         ):
             r = fit_fixed(rows, 2, 3, y0, om)
             if sname == "L2=L1+1" and mname == "bethe_Oeps":
-                assert arb_gt(r["_raw"][1], arb(90)), f"Expected Bethe eta chi2 > 90, got {r['chi2']}"
+                assert arb_gt(r["_raw"][2], arb(90)), f"Expected Bethe eta chi2 > 90, got {r['chi2']}"
             if sname == "L2=L1+1" and mname == "2loop_min":
-                assert arb_gt(r["_raw"][1], arb(20)), f"Expected 2-loop eta chi2 > 20, got {r['chi2']}"
+                assert arb_gt(r["_raw"][2], arb(20)), f"Expected 2-loop eta chi2 > 20, got {r['chi2']}"
             r.pop("_raw")
             fixed_eta[sname][mname] = r
         for mname, y0, om in (
-            ("2loop_min", d5_2loop_nu, d5_2loop_om),
+            ("2loop_min", d5_2loop_nu, d5_2loop_om_re),
             ("bethe_Oeps", nu_bethe, om_bethe),
             ("bethe_unexp", nu_bethe_unexp, om_bethe),
         ):
@@ -1123,56 +1322,85 @@ def certify_table6_fss(d5_2loop_eta: arb, d5_2loop_nu: arb, d5_2loop_om: arb,
             r.pop("_raw")
             fixed_nu[sname][mname] = r
 
+    # Complex-eigenvalue oscillatory two-loop fit (same exponents, 2 free real amplitudes -> dof = len(rows) - 2)
+    osc_2loop = {}
+    for sname, rows in (("L2=L1+1", rows_L1), ("L2=L1+2", rows_L2)):
+        re_eta = fit_osc(rows, 2, 3, d5_2loop_eta, d5_2loop_om_re, d5_2loop_om_im)
+        re_nu = fit_osc(rows, 4, 5, d5_2loop_nu, d5_2loop_om_re, d5_2loop_om_im)
+        if sname == "L2=L1+1":
+            assert arb_gt(re_eta["_raw"][2], arb("1.95")) and arb_lt(re_eta["_raw"][2], arb("1.97"))
+        re_eta.pop("_raw")
+        re_nu.pop("_raw")
+        osc_2loop[sname] = {"eta": re_eta, "nu": re_nu}
+
     free_fits = {}
     for sname in ("L2=L1+1", "L2=L1+2"):
         rows = rows_L1 if sname == "L2=L1+1" else rows_L2
         free_fits[sname] = {}
         for tag, om in (
-            ("om_2loop", d5_2loop_om),
+            ("om_2loop", d5_2loop_om_re),
             ("om_1.0", arb(1)),
             ("om_1.5", arb("1.5")),
             ("om_2.0", arb(2)),
             ("om_3.0", arb(3)),
             ("om_3.7", arb("3.7")),
         ):
-            free_fits[sname][tag] = {
-                "eta": fit_free(rows, 2, 3, om),
-                "nu": fit_free(rows, 4, 5, om),
-            }
+            fe = fit_free(rows, 2, 3, om); fe.pop("_raw_chi2")
+            fn = fit_free(rows, 4, 5, om); fn.pop("_raw_chi2")
+            free_fits[sname][tag] = {"eta": fe, "nu": fn}
 
-    # Zero-crossing lattice size L_{eta=0} where y0 + A_tilde * K(L, L+1; om) = 0
-    zero_crossings = {}
-    for mname, y0, om in (
-        ("bethe_eta_om1.0", eta_bethe, arb(1)),
-        ("2loop_eta_om1.5", d5_2loop_eta, arb("1.5")),
-        ("2loop_min", d5_2loop_eta, d5_2loop_om),
-    ):
-        r = fit_fixed(rows_L1, 2, 3, y0, om)
-        A = r["_raw"][0]
-        # Solve g(L) = y0 + A * K(L, L+1; om) = 0 on [10, 100]
+    # Certified continuous free-intercept chi^2 range on L2=L1+1 over [om_2loop_re, 3.7]
+    free_cont_L1 = {
+        "eta": certify_free_chi2_range(rows_L1, 2, 3, d5_2loop_om_re, arb("3.7")),
+        "nu": certify_free_chi2_range(rows_L1, 4, 5, d5_2loop_om_re, arb("3.7")),
+    }
+
+    # Zero-crossing lattice size L_{eta=0} where y0 + A_tilde * K(L, L+1; om) = 0:
+    # distinguish deterministic numerical root-finding bracket at A_hat from
+    # propagated 1-sigma statistical interval [L(A_hat - SE), L(A_hat + SE)] (fixed omega, diagonal errors).
+    def bracket_L0(y0: arb, om: arb, A_val: arb) -> tuple[arb, arb]:
         lo, hi = arb(10), arb(100)
         for _ in range(120):
             mid = (lo + hi) / arb(2)
-            val = y0 + A * (mid ** (-om) - (mid + arb(1)) ** (-om)) / ((mid + arb(1)) / mid).log()
+            val = y0 + A_val * (mid ** (-om) - (mid + arb(1)) ** (-om)) / ((mid + arb(1)) / mid).log()
             if val.lower() > 0:
                 lo = mid
             elif val.upper() < 0:
                 hi = mid
             else:
-                # widen slightly only if converged
                 break
-        # Check strict bracket
         def gz(L: arb) -> arb:
-            return y0 + A * (L ** (-om) - (L + arb(1)) ** (-om)) / ((L + arb(1)) / L).log()
+            return y0 + A_val * (L ** (-om) - (L + arb(1)) ** (-om)) / ((L + arb(1)) / L).log()
         assert arb_gt(gz(lo), arb(0)) and arb_lt(gz(hi), arb(0))
-        zero_crossings[mname] = arb_fmt(arb_interval(lo, hi), 6)
+        return lo, hi
 
-    # Also compute exact Bethe-vs-2loop gap at d=5 for reference
+    zero_crossings = {}
+    zero_crossings_stat = {}
+    for mname, y0, om in (
+        ("bethe_eta_om1.0", eta_bethe, arb(1)),
+        ("2loop_eta_om1.5", d5_2loop_eta, arb("1.5")),
+        ("2loop_min", d5_2loop_eta, d5_2loop_om_re),
+    ):
+        r = fit_fixed(rows_L1, 2, 3, y0, om)
+        A, seA = r["_raw"][0], r["_raw"][1]
+        lo, hi = bracket_L0(y0, om, A)
+        lo_m, _ = bracket_L0(y0, om, A - seA)
+        _, hi_p = bracket_L0(y0, om, A + seA)
+        zero_crossings[mname] = arb_fmt(arb_interval(lo, hi), 6)
+        zero_crossings_stat[mname] = {
+            "A_tilde": r["A_tilde"],
+            "A_se": r["A_se"],
+            "stat_1sig_fixed_om": arb_fmt(arb_interval(lo_m, hi_p), 3),
+        }
+
     return {
         "fixed_eta": fixed_eta,
         "fixed_nu": fixed_nu,
+        "osc_2loop": osc_2loop,
         "free_fits": free_fits,
+        "free_cont_L1": free_cont_L1,
         "predicted_L_eta_zero": zero_crossings,
+        "predicted_L_eta_zero_stat": zero_crossings_stat,
     }
 
 
@@ -1278,18 +1506,44 @@ def audit_pc5698_archive(data_path: str, tamper: str | None = None) -> dict:
         n_gt3 = sum(1 for z in zs if abs(z) > 3.0)
         nonmono = sum(1 for i in range(len(T) - 1) if xi[i + 1] > xi[i])
 
-        # High-T loop expansion check at T_max
+        # Approximate nonzero-field high-T energy consistency check at T_max:
+        # exact free-spin + single-bond nonzero-field term plus isolated zero-field 4- and 6-cycles.
+        # (Does NOT establish detailed balance or rule out Hamiltonian/implementation bugs;
+        # omits multi-bond field terms starting at 45 two-bond paths ~O(t^4 u^4) and zero-field
+        # 7-edge dominoes ~O(t^13) and 8-cycles ~O(t^15).)
         Tmax = arb(str(T[-1]))
         beta = arb(1) / Tmax
         t = beta.tanh()
         cyc = cyc4 if L == 4 else (cyc6 if L == 6 else cyc8)
         n4a, n6a = arb_from_frac(cyc[4]), arb_from_frac(cyc[6])
         h_a = arb("0.075")
-        e_ht = (-arb(5) * t - h_a * (beta * h_a).tanh()
+        u = (beta * h_a).tanh()
+        # Cross-check exact single-bond formula against direct 4-state, J in {-1,+1} enumeration
+        e1_enum = arb(0)
+        for Jv in (arb(1), arb(-1)):
+            Z1 = En1 = arb(0)
+            for s1 in (-1, 1):
+                for s2 in (-1, 1):
+                    Ev = -Jv * s1 * s2 - h_a * (s1 + s2)
+                    wv = (-beta * Ev).exp()
+                    Z1 += wv
+                    En1 += Ev * wv
+            e1_enum += En1 / Z1
+        e1_enum = e1_enum / arb(2) + arb(2) * h_a * u  # excess per bond over free spins
+        dt_db = arb(1) - t * t
+        du_db = h_a * (arb(1) - u * u)
+        d_t2u4 = arb(2) * t * dt_db * (u ** 4) + arb(4) * t * t * (u ** 3) * du_db
+        e1_exact = -t + (arb(1) / arb(2)) * d_t2u4 / (arb(1) - t * t * (u ** 4))
+        assert arb_lt(abs(e1_enum - e1_exact), arb("1e-70")), f"1-bond check failed L={L}"
+        e_1b_h_lead = (arb(5) / arb(2)) * d_t2u4
+        e_1b_h_full = e_1b_h_lead / (arb(1) - t * t * (u ** 4))
+        e_ht = (-arb(5) * t - h_a * u + e_1b_h_full
                 + arb(4) * n4a * (t ** 7) * (arb(1) - t * t) / (arb(1) - t ** 8)
                 + arb(6) * n6a * (t ** 11) * (arb(1) - t * t) / (arb(1) - t ** 12))
         e_mc = arb(str(s["energy_per_spin"][-1]))
+        e_err = arb(str(s["energy_per_spin_err"][-1]))
         e_diff = e_mc - e_ht
+        e_z = e_diff / e_err
         assert abs(e_diff).upper() < arb("2e-3"), f"High-T energy mismatch L={L}: {e_diff}"
 
         size_audits.append({
@@ -1309,7 +1563,9 @@ def audit_pc5698_archive(data_path: str, tamper: str | None = None) -> dict:
             "max_z_naive": round(zs[imax], 4),
             "max_z_T": round(T[imax], 6),
             "nonmono_xiL_steps": f"{nonmono}/{len(T) - 1}",
-            "Tmax_e_MC_minus_e_HT6": arb_fmt(e_diff, 6),
+            "Tmax_e_1b_h_lead": arb_fmt(e_1b_h_lead, 9),
+            "Tmax_e_MC_minus_e_HT6h": arb_fmt(e_diff, 6),
+            "Tmax_e_z": arb_fmt(e_z, 2),
         })
 
     # Verify reported crossings match linear-interp algorithm (and half1/half2 shift)
@@ -1396,12 +1652,13 @@ def main() -> int:
     polys = build_cy17_polynomials(tamper=tamper)
     print("[PASS 1b] Exact n=0 't Hooft identity, CY17==CHRSY19 beta^(I,II), and normal-form shifts verified.")
 
-    # 2. One-loop no-FP theorem
+    # 2. Explicit algebraic proof of one-loop origin-only statement (CHRSY19 Sec. II) & MR18 d>6 converse
     ol = certify_oneloop_theorem(polys)
-    print(f"[PASS 2]  One-loop no-FP theorem (all d<6 in R^2): r0 in {ol['r0']}, "
-          f"P(r_+) in {ol['P_r_plus']}, b1^I(1,r0) in {ol['b1I_at_r0']}")
+    print(f"[PASS 2]  One-loop origin-only proof (CHRSY19 Sec. II, all d<6 in R^2; d>6 converse MR18 Eqs. 26-27): "
+          f"r0 in {ol['r0']}, P(r_+) in {ol['P_r_plus']}, b1^I(1,r0) in {ol['b1I_at_r0']}")
+    print(f"          MR18 Eq. (26)-(27) exact match verified; Z point: w1={ol['mr18_Z_w1']}, w2={ol['mr18_Z_w2']}")
 
-    # 3. Two-loop Krawczyk FPs, bifurcations, and CHRSY19 scheme envelope
+    # 3. Two-loop Krawczyk FPs, linear-stability thresholds, and 7 sampled CHRSY19 truncation prescriptions
     tl = certify_twoloop_fps(polys, tamper=tamper)
     d5 = tl["minimal_by_dim"]["d=5"]
     print(f"[PASS 3a] Two-loop minimal MS d=5 Krawczyk FP: gI={d5['gI']}, gII={d5['gII']}, "
@@ -1411,9 +1668,10 @@ def main() -> int:
     for dk in ("d=3", "d=4", "d=6"):
         rd = tl["minimal_by_dim"][dk]
         print(f"          Ref {dk}: g=({rd['gI']},{rd['gII']}), eta={rd['eta']}, nu={rd['nu']}, wedge={rd['in_rsb_wedge']}")
-    print(f"[PASS 3b] Bifurcations (3D Krawczyk): d_s={tl['bifurcations']['d_s_minimal']['d']}, "
+    print(f"[PASS 3b] Linear-stability thresholds (3D Krawczyk; nonlinear bifurcation conds not certified): "
+          f"d_s={tl['bifurcations']['d_s_minimal']['d']}, "
           f"d_H={tl['bifurcations']['d_H_minimal']['d']}, d_H(-0.55,0)={tl['bifurcations']['d_H_CHRSY19_m055']['d']}")
-    print("[PASS 3c] CHRSY19 coordinate-transformed scheme envelope at d=5:")
+    print("[PASS 3c] 7 sampled CHRSY19 normal-form truncation prescriptions at d=5:")
     for sc in tl["d5_schemes"]:
         ev = sc["eigenvalues"]
         if sc["eigen_type"] == "complex_pair":
@@ -1436,41 +1694,56 @@ def main() -> int:
           f"all 3 pairings unbiased; chi_R-chi_A={rep['chiR_minus_chiA_exact_eq_2_over_V_mCm']}; "
           f"Jensen {rep['jensen_GR0_ge_1_minus_qEA_sq']}")
 
-    # 6. Certified FSS comparison against Table 6 of arXiv:2510.14446
+    # 6. Certified FSS comparison against Table 6 of arXiv:2510.14446 (conditional on diagonal-error model)
     t6 = certify_table6_fss(
         arb_interval(arb(d5["eta"].strip("[]").split(", ")[0]), arb(d5["eta"].strip("[]").split(", ")[1])),
         arb_interval(arb(d5["nu"].strip("[]").split(", ")[0]), arb(d5["nu"].strip("[]").split(", ")[1])),
         arb_interval(arb(d5["eigenvalues"]["re_lo"]), arb(d5["eigenvalues"]["re_hi"])),
+        arb_interval(arb(d5["eigenvalues"]["im_lo"]), arb(d5["eigenvalues"]["im_hi"])),
         tamper=tamper,
     )
-    print("[PASS 6]  Table 6 (arXiv:2510.14446) exact quotient-method kernel chi^2:")
+    print("[PASS 6]  Table 6 (arXiv:2510.14446) exact quotient-method kernel chi^2 (diagonal-error model):")
     for sn in ("L2=L1+1", "L2=L1+2", "disjoint_67_89", "disjoint_78_910"):
         fe = t6["fixed_eta"][sn]
         print(f"          eta {sn:15s}: 2loop={fe['2loop_min']['chi2']}(p={fe['2loop_min']['p_value']},A={fe['2loop_min']['A_tilde']}), "
               f"Bethe={fe['bethe_Oeps']['chi2']}(p={fe['bethe_Oeps']['p_value']},A={fe['bethe_Oeps']['A_tilde']}), "
               f"om1.5(2l)={fe['2loop_eta_om1.5']['chi2']}(p={fe['2loop_eta_om1.5']['p_value']}), "
               f"om1.0(B)={fe['bethe_eta_om1.0']['chi2']}(p={fe['bethe_eta_om1.0']['p_value']})")
-    print(f"          Predicted L_(eta=0): om1.0(B)={t6['predicted_L_eta_zero']['bethe_eta_om1.0']}, "
-          f"om1.5(2l)={t6['predicted_L_eta_zero']['2loop_eta_om1.5']}, "
-          f"2loop_min={t6['predicted_L_eta_zero']['2loop_min']}")
+    print("          Oscillatory 2-loop (complex lambda_{1,2}, same exponents, 2 free amplitudes):")
+    for sn in ("L2=L1+1", "L2=L1+2"):
+        oe = t6["osc_2loop"][sn]["eta"]
+        on = t6["osc_2loop"][sn]["nu"]
+        print(f"            {sn:8s} (dof={oe['dof']}): eta chi2={oe['chi2']}(p={oe['p_value']},A={oe['amp']},phi={oe['phi_rad']}), "
+              f"nu chi2={on['chi2']}(p={on['p_value']},A={on['amp']},phi={on['phi_rad']})")
+    print(f"          L_(eta=0) numerical root bracket [stat 1-sig at fixed om]: "
+          f"om1.0(B)={t6['predicted_L_eta_zero']['bethe_eta_om1.0']} "
+          f"[{t6['predicted_L_eta_zero_stat']['bethe_eta_om1.0']['stat_1sig_fixed_om']}], "
+          f"om1.5(2l)={t6['predicted_L_eta_zero']['2loop_eta_om1.5']} "
+          f"[{t6['predicted_L_eta_zero_stat']['2loop_eta_om1.5']['stat_1sig_fixed_om']}], "
+          f"2loop_min={t6['predicted_L_eta_zero']['2loop_min']} "
+          f"[{t6['predicted_L_eta_zero_stat']['2loop_min']['stat_1sig_fixed_om']}]")
     for sn in ("L2=L1+1", "L2=L1+2"):
         fn = t6["fixed_nu"][sn]
         print(f"          nu  {sn:15s}: 2loop={fn['2loop_min']['chi2']}(p={fn['2loop_min']['p_value']},dof={fn['2loop_min']['dof']}), "
               f"Bethe_Oeps={fn['bethe_Oeps']['chi2']}(p={fn['bethe_Oeps']['p_value']}), "
               f"Bethe_unexp={fn['bethe_unexp']['chi2']}(p={fn['bethe_unexp']['p_value']})")
-    print("          Free-intercept WLS (L2=L1+1):")
+    print("          Free-intercept WLS (L2=L1+1, 6 tested omegas):")
     for tag, ff in t6["free_fits"]["L2=L1+1"].items():
         print(f"            {tag:9s}: eta_inf={ff['eta']['y_inf']}+/-{ff['eta']['se']}(chi2={ff['eta']['chi2']}), "
               f"nu_inf={ff['nu']['y_inf']}+/-{ff['nu']['se']}(chi2={ff['nu']['chi2']})")
+    fc = t6["free_cont_L1"]
+    print(f"          Free-intercept continuous [om_2loop_re, 3.7] certified chi^2: "
+          f"eta min={fc['eta']['min']}(at om~{fc['eta']['min_om_approx']}), max={fc['eta']['max']}; "
+          f"nu min={fc['nu']['min']}, max={fc['nu']['max']}")
 
-    # 7. Forensic audit of scrubbed PC-5698 archive
+    # 7. Forensic audit of scrubbed PC-5698 archive (energy consistency & drift evidence only)
     aud = audit_pc5698_archive(data_path, tamper=tamper)
-    print(f"[PASS 7]  Archive audit verified (gz sha256={aud['gz_sha256'][:16]}..., high-T 6-cycle match):")
+    print(f"[PASS 7]  Archive audit verified (gz sha256={aud['gz_sha256'][:16]}..., approx high-T energy incl. 1-bond h-term):")
     for sa in aud["size_audits"]:
         print(f"          L={sa['L']:2d}: N={sa['n_samples']:3d}, h2>h1={sa['h2_minus_h1_pos']:5s}, "
               f"|z|>2={sa['abs_z_naive_gt2']:5s}, |z|>3={sa['abs_z_naive_gt3']:5s}, "
               f"max_z={sa['max_z_naive']:+7.2f}, nonmono={sa['nonmono_xiL_steps']:5s}, "
-              f"e_MC-e_HT6={sa['Tmax_e_MC_minus_e_HT6']}")
+              f"e_MC-e_HT6h={sa['Tmax_e_MC_minus_e_HT6h']}(z={sa['Tmax_e_z']}), 1b_h={sa['Tmax_e_1b_h_lead']}")
     for cc in aud["crossings_audit"]:
         print(f"          Cross {cc['pair']}: found={cc['found']}, T_c={cc['T_cross']}, "
               f"nu_eff={cc['nu_eff']}, eta_eff={cc['eta_eff']}, "
@@ -1497,6 +1770,11 @@ def main() -> int:
         "bethe_d5_omega": "3",
         "table6_L1_chi2_eta_bethe_fixed": t6["fixed_eta"]["L2=L1+1"]["bethe_Oeps"]["chi2"],
         "table6_L1_chi2_eta_2loop_fixed": t6["fixed_eta"]["L2=L1+1"]["2loop_min"]["chi2"],
+        "table6_L1_osc_chi2_eta_2loop": t6["osc_2loop"]["L2=L1+1"]["eta"]["chi2"],
+        "table6_L1_free_eta_cont_min": t6["free_cont_L1"]["eta"]["min"],
+        "table6_L1_free_eta_cont_max": t6["free_cont_L1"]["eta"]["max"],
+        "table6_L1_free_nu_cont_min": t6["free_cont_L1"]["nu"]["min"],
+        "table6_L1_free_nu_cont_max": t6["free_cont_L1"]["nu"]["max"],
         "table6_disj6789_chi2_eta_bethe": t6["fixed_eta"]["disjoint_67_89"]["bethe_Oeps"]["chi2"],
         "table6_disj78910_chi2_eta_bethe": t6["fixed_eta"]["disjoint_78_910"]["bethe_Oeps"]["chi2"],
         "archive_gz_sha256": aud["gz_sha256"],
